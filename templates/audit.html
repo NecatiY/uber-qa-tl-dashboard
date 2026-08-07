@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}New Audit - Quality Audit Tracker{% endblock %}
+{% block header_title %}New Ticket Audit{% endblock %}
+
+{% block content %}
+<div class="card" data-multi-step>
+    <!-- Step Indicators -->
+    <div class="card-body">
+        <div class="steps">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <span class="step-label">Ticket Info</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <span class="step-label">Scoring</span>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <span class="step-label">Comments</span>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" action="/audit" id="auditForm">
+        <!-- Step 1: Ticket Info -->
+        <div class="step-panel active">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Ticket Information
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="agent_name">Agent Name <span class="required">*</span></label>
+                        <div class="flex gap-sm">
+                            <select name="agent_name" id="agent_name" class="form-select" required style="flex: 1;">
+                                <option value="">Select Agent</option>
+                                {% for agent in agents %}
+                                <option value="{{ agent.name }}">{{ agent.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="button" onclick="toggleNewAgent()" class="btn btn-secondary">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            </button>
+                        </div>
+                        <div id="new-agent-form" class="hidden mt-md" style="display: none;">
+                            <div class="flex gap-sm">
+                                <input type="text" name="new_agent_name" id="new_agent_name" class="form-input" placeholder="New agent name" style="flex: 1;">
+                                <input type="text" name="new_agent_team" class="form-input" placeholder="Team (optional)" style="flex: 1;">
+                                <button type="button" onclick="addAgent()" class="btn btn-success btn-sm">Add</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticket_id">Ticket ID <span class="required">*</span></label>
+                        <input type="text" name="ticket_id" id="ticket_id" class="form-input" required placeholder="e.g., TKT-123456">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="audit_week">Audit Week <span class="required">*</span></label>
+                        <input type="text" name="audit_week" id="audit_week" class="form-input" value="{{ current_week }}" required placeholder="YYYY-WWW">
+                        <div class="form-hint">Format: YYYY-WWW (e.g., 2024-W03)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="audit_date">Audit Date <span class="required">*</span></label>
+                        <input type="date" name="audit_date" id="audit_date" class="form-input" value="{{ today }}" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="contact_type">Contact Type</label>
+                        <select name="contact_type" id="contact_type" class="form-select">
+                            <option value="">Select Type</option>
+                            <option value="phone">📞 Phone</option>
+                            <option value="chat">💬 Chat</option>
+                            <option value="email">✉️ Email</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ticket_link">Ticket Link</label>
+                        <input type="url" name="ticket_link" id="ticket_link" class="form-input" placeholder="https://...">
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="flex-between">
+                    <span class="text-muted text-sm">Step 1 of 3</span>
+                    <button type="button" class="btn btn-primary" data-next>
+                        Next: Scoring
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Scoring -->
+        <div class="step-panel">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    Scoring
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label" for="experience_score">Experience Rating <span class="required">*</span></label>
+                    <select name="experience_score" id="experience_score" class="form-select" required>
+                        <option value="">Select Rating</option>
+                        <option value="1">1 - Needs Improvement</option>
+                        <option value="2">2 - Meets Expectations</option>
+                        <option value="3">3 - Exceeds Expectations</option>
+                    </select>
+                    <div class="form-hint">Rate the overall customer experience (1-3 scale)</div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="compliance_kb">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 4px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            KB Usage (0-100%)
+                        </label>
+                        <input type="number" name="compliance_kb" id="compliance_kb" class="form-input" min="0" max="100" value="100" step="1" required>
+                        <div class="form-hint">Did the agent use the knowledge base correctly?</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="compliance_grammar">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 4px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            Grammar (0-100%)
+                        </label>
+                        <input type="number" name="compliance_grammar" id="compliance_grammar" class="form-input" min="0" max="100" value="100" step="1" required>
+                        <div class="form-hint">Was the grammar and spelling correct?</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="compliance_process">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 4px;"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                            Process (0-100%)
+                        </label>
+                        <input type="number" name="compliance_process" id="compliance_process" class="form-input" min="0" max="100" value="100" step="1" required>
+                        <div class="form-hint">Did the agent follow the correct process?</div>
+                    </div>
+                </div>
+
+                <!-- Live Preview -->
+                <div class="card" style="background: var(--bg-tertiary); margin-top: var(--space-lg);">
+                    <div class="card-body">
+                        <h3 style="font-size: var(--font-size-sm); color: var(--text-secondary); margin-bottom: var(--space-md);">Compliance Score Preview</h3>
+                        <div class="flex items-center gap-lg">
+                            <div style="flex: 1;">
+                                <div class="progress-bar" style="height: 12px;">
+                                    <div id="compliancePreview" class="progress-fill success" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div id="complianceValue" style="font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); color: var(--accent-primary);">100%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="flex-between">
+                    <button type="button" class="btn btn-secondary" data-prev>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                        Back
+                    </button>
+                    <button type="button" class="btn btn-primary" data-next>
+                        Next: Comments
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Comments -->
+        <div class="step-panel">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Comments & Notes
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label" for="comment">Audit Comments</label>
+                    <textarea name="comment" id="comment" class="form-textarea" rows="6" placeholder="Add any notes about this audit. What went well? What could be improved?"></textarea>
+                    <div class="form-hint">Optional: Add detailed feedback for the agent</div>
+                </div>
+
+                <!-- Summary Card -->
+                <div class="card" style="background: var(--bg-tertiary);">
+                    <div class="card-body">
+                        <h3 style="font-size: var(--font-size-sm); color: var(--text-secondary); margin-bottom: var(--space-lg);">Audit Summary</h3>
+                        <div class="grid grid-3">
+                            <div>
+                                <div class="text-xs text-muted mb-sm">Agent</div>
+                                <div id="summaryAgent" class="font-semibold">-</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-muted mb-sm">Ticket ID</div>
+                                <div id="summaryTicket" class="font-semibold">-</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-muted mb-sm">Experience</div>
+                                <div id="summaryExp" class="font-semibold">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="flex-between">
+                    <button type="button" class="btn btn-secondary" data-prev>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                        Back
+                    </button>
+                    <div class="flex gap-md">
+                        <button type="reset" class="btn btn-ghost">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                            Clear Form
+                        </button>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Submit Audit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Recent Audits Today -->
+<div class="card mt-xl">
+    <div class="card-header">
+        <h2 class="card-title">Today's Audits</h2>
+        <span class="badge badge-info" id="todayCount">0</span>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Agent</th>
+                        <th>Ticket</th>
+                        <th>Experience</th>
+                        <th>Compliance</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="todayAudits">
+                    <tr>
+                        <td colspan="5" class="text-center text-muted" style="padding: 2rem;">
+                            No audits today yet
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Live compliance preview
+const kbInput = document.getElementById('compliance_kb');
+const grammarInput = document.getElementById('compliance_grammar');
+const processInput = document.getElementById('compliance_process');
+const previewBar = document.getElementById('compliancePreview');
+const previewValue = document.getElementById('complianceValue');
+
+function updateCompliancePreview() {
+    const kb = parseFloat(kbInput?.value) || 0;
+    const grammar = parseFloat(grammarInput?.value) || 0;
+    const process = parseFloat(processInput?.value) || 0;
+    const avg = ((kb + grammar + process) / 3).toFixed(1);
+
+    if (previewBar) {
+        previewBar.style.width = `${avg}%`;
+        previewBar.className = `progress-fill ${avg >= 80 ? 'success' : avg >= 60 ? 'warning' : 'error'}`;
+    }
+    if (previewValue) {
+        previewValue.textContent = `${avg}%`;
+    }
+}
+
+[kbInput, grammarInput, processInput].forEach(input => {
+    if (input) input.addEventListener('input', updateCompliancePreview);
+});
+
+// Update summary on step change
+function updateSummary() {
+    const agent = document.getElementById('agent_name');
+    const ticket = document.getElementById('ticket_id');
+    const exp = document.getElementById('experience_score');
+
+    const summaryAgent = document.getElementById('summaryAgent');
+    const summaryTicket = document.getElementById('summaryTicket');
+    const summaryExp = document.getElementById('summaryExp');
+
+    if (summaryAgent) summaryAgent.textContent = agent?.value || '-';
+    if (summaryTicket) summaryTicket.textContent = ticket?.value || '-';
+    if (summaryExp) {
+        const val = exp?.value;
+        summaryExp.textContent = val ? `${val}/3` : '-';
+    }
+}
+
+// Watch for changes
+['agent_name', 'ticket_id', 'experience_score'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', updateSummary);
+});
+</script>
+{% endblock %}

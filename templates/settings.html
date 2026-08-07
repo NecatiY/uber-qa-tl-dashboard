@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Quality Audit Tracker{% endblock %}
+{% block header_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="grid grid-2">
+    <!-- Google Sheets Integration -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                Google Sheets Integration
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info mb-xl">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="alert-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div class="alert-content">
+                    <div class="alert-title">Setup Instructions</div>
+                    <div class="text-sm">Follow these steps to connect your Google Sheets.</div>
+                </div>
+            </div>
+
+            <div class="space-y-lg mb-xl">
+                <div class="flex gap-md">
+                    <div style="width: 32px; height: 32px; background: var(--accent-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600;">1</div>
+                    <div>
+                        <div class="font-semibold">Go to Google Cloud Console</div>
+                        <div class="text-sm text-muted">
+                            <a href="https://console.cloud.google.com/" target="_blank" style="color: var(--accent-primary);">console.cloud.google.com</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-md">
+                    <div style="width: 32px; height: 32px; background: var(--accent-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600;">2</div>
+                    <div>
+                        <div class="font-semibold">Create a Project</div>
+                        <div class="text-sm text-muted">Create a new project or select an existing one.</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-md">
+                    <div style="width: 32px; height: 32px; background: var(--accent-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600;">3</div>
+                    <div>
+                        <div class="font-semibold">Enable APIs</div>
+                        <div class="text-sm text-muted">Enable <strong>Google Sheets API</strong> and <strong>Google Drive API</strong>.</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-md">
+                    <div style="width: 32px; height: 32px; background: var(--accent-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600;">4</div>
+                    <div>
+                        <div class="font-semibold">Create Service Account</div>
+                        <div class="text-sm text-muted">Go to IAM & Admin → Service Accounts → Create. Download the JSON key file.</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-md">
+                    <div style="width: 32px; height: 32px; background: var(--accent-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600;">5</div>
+                    <div>
+                        <div class="font-semibold">Place Credentials File</div>
+                        <div class="text-sm text-muted">Rename the downloaded file to <code style="background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px;">credentials.json</code> and place it in the app folder.</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-md">
+                    <div style="width: 32px; height: 32px; background: var(--accent-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600;">6</div>
+                    <div>
+                        <div class="font-semibold">Share Your Sheet</div>
+                        <div class="text-sm text-muted">Open your Google Sheet and share it with the service account email (found in credentials.json). Give it <strong>Editor</strong> access.</div>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST" action="/settings/google-sheets">
+                <div class="form-group">
+                    <label class="form-label" for="spreadsheet_id">Spreadsheet ID *</label>
+                    <input type="text" name="spreadsheet_id" id="spreadsheet_id" class="form-input" placeholder="e.g., 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms" required>
+                    <div class="form-hint">Find in URL: docs.google.com/spreadsheets/d/<strong>ID</strong>/edit</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="credentials_file">Credentials File Path (optional)</label>
+                    <input type="text" name="credentials_file" id="credentials_file" class="form-input" placeholder="Leave empty for default (credentials.json)">
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Test Connection
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Export Settings -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Export Settings
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="/export/google-sheets">
+                <div class="form-group">
+                    <label class="form-label" for="export_spreadsheet_id">Spreadsheet ID</label>
+                    <input type="text" name="spreadsheet_id" id="export_spreadsheet_id" class="form-input" placeholder="Same as above or different sheet">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="audit_sheet_name">Audits Sheet Name</label>
+                    <input type="text" name="sheet_name" id="audit_sheet_name" class="form-input" value="Audits">
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Export Audits Now
+                </button>
+            </form>
+
+            <hr style="margin: var(--space-xl) 0; border: 1px solid var(--border-color);">
+
+            <form method="POST" action="/export/kpi-to-sheets">
+                <div class="form-group">
+                    <label class="form-label" for="kpi_sheet_name">KPI Sheet Name</label>
+                    <input type="text" name="sheet_name" id="kpi_sheet_name" class="form-input" value="KPI Data">
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Export KPI Data Now
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Database & About -->
+<div class="grid grid-2 mt-xl">
+    <!-- Database -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                Database
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info mb-lg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="alert-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div class="alert-content">
+                    <div class="alert-title">Local Storage</div>
+                    <div class="text-sm">All data is stored locally in an SQLite database.</div>
+                </div>
+            </div>
+
+            <div class="space-y-md">
+                <div class="flex-between" style="padding: var(--space-md); background: var(--bg-tertiary); border-radius: var(--border-radius-sm);">
+                    <span class="text-muted">Database Location</span>
+                    <code style="font-size: var(--font-size-sm);">data/audit.db</code>
+                </div>
+
+                <div class="flex-between" style="padding: var(--space-md); background: var(--bg-tertiary); border-radius: var(--border-radius-sm);">
+                    <span class="text-muted">Backup Tip</span>
+                    <span class="text-sm">Copy this file regularly</span>
+                </div>
+            </div>
+
+            <div class="mt-lg">
+                <a href="/static/audit.db" class="btn btn-secondary" download>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download Database
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- About -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                About
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="text-center" style="padding: var(--space-xl);">
+                <div style="width: 80px; height: 80px; background: var(--accent-primary); color: white; border-radius: var(--border-radius-lg); display: flex; align-items: center; justify-content: center; font-size: var(--font-size-4xl); font-weight: var(--font-weight-bold); margin: 0 auto var(--space-lg);">Q</div>
+                <h3 style="font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin-bottom: var(--space-sm);">Quality Audit Tracker</h3>
+                <p class="text-muted mb-lg">Version 1.0.0</p>
+                <p class="text-sm text-muted">A simple tool for tracking ticket audits and KPI metrics.</p>
+            </div>
+
+            <hr style="margin: var(--space-xl) 0; border: 1px solid var(--border-color);">
+
+            <div class="text-center">
+                <p class="text-sm text-muted mb-md">Built for Uber Team Leaders</p>
+                <div class="flex gap-md" style="justify-content: center;">
+                    <span class="badge badge-primary">FastAPI</span>
+                    <span class="badge badge-success">SQLite</span>
+                    <span class="badge badge-info">Google Sheets</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
